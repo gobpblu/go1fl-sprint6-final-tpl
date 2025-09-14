@@ -15,8 +15,8 @@ type HttpServer struct {
 
 func New(logger *log.Logger) *HttpServer {
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", handlers.HandleMain)
-	mux.HandleFunc("/upload", handlers.HandleUpload)
+	mux.HandleFunc("GET /", handlers.HandleMain)
+	mux.HandleFunc("POST /upload", handlers.HandleUpload)
 
 	s := &http.Server{
 		Addr:         ":8080",

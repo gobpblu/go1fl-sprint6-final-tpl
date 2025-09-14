@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"time"
@@ -11,19 +12,7 @@ import (
 )
 
 func HandleMain(w http.ResponseWriter, r *http.Request) {
-	f, err := os.Open("index.html")
-	if err != nil {
-		errMessage := fmt.Sprintf("ошибка при открытии файла: %s", err.Error())
-		http.Error(w, errMessage, http.StatusInternalServerError)
-		return
-	}
-	defer f.Close()
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-
-	if _, err := io.Copy(w, f); err != nil {
-		http.Error(w, "ошибка при отправке файла", http.StatusInternalServerError)
-	}
+	http.ServeFile(w, r, "index.html")
 }
 
 func HandleUpload(w http.ResponseWriter, r *http.Request) {
@@ -57,5 +46,8 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) {
 	newFile.Write(convertedByteData)
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Write(convertedByteData)
+	_, err = w.Write(convertedByteData)
+	if err != nil {
+		log.Printf("ошибка при записи: %s", err.Error())
+	}
 }
